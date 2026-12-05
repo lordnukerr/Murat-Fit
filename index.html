@@ -60,47 +60,70 @@
   </main>
 <!-- ... existing code ... -->
     // ==================== BAŞLATMA & PWA KURULUMU ====================
+    function createPngIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Arka plan gradyanı
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#10b981");
+      grad.addColorStop(1, "#0d9488");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Ortadaki "M" harfi
+      ctx.fillStyle = "#080d17";
+      ctx.font = `900 ${Math.round(size * 0.56)}px Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("M", size / 2, size * 0.54);
+
+      return canvas.toDataURL("image/png");
+    }
+
     function setupPWA() {
-      // Özel SVG Uygulama İkonu Oluştur
-      const svgIcon = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <defs>
-            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#10b981"/>
-              <stop offset="100%" stop-color="#0d9488"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
-          <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#080d17" font-family="Arial, sans-serif" font-weight="900" font-size="290">M</text>
-        </svg>
-      `.trim();
+      // Android Chrome'un "Yükle" (Install) şartı olan gerçek 192x192 ve 512x512 PNG ikonları üret
+      const icon192 = createPngIconDataUrl(192);
+      const icon512 = createPngIconDataUrl(512);
 
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      document.getElementById("favicon-link").href = iconUrl;
-      document.getElementById("apple-touch-icon").href = iconUrl;
+      document.getElementById("favicon-link").type = "image/png";
+      document.getElementById("favicon-link").href = icon192;
+      document.getElementById("apple-touch-icon").href = icon512;
 
-      // Dinamik Web App Manifest Oluştur
+      // Tam URL içeren Web App Manifest (Blob URL içinde göreceli yol hata verir)
+      const currentUrl = window.location.href.split("#")[0];
       const manifestObj = {
+        id: currentUrl,
         name: "Murat Fit — Antrenman & Takviye",
         short_name: "Murat Fit",
         description: "7-6-6 PPL Antrenman, Kilo ve Takviye Takip Uygulaması",
-        start_url: ".",
+        start_url: currentUrl,
+        scope: currentUrl.substring(0, currentUrl.lastIndexOf("/") + 1),
         display: "standalone",
         background_color: "#080d17",
         theme_color: "#080d17",
         orientation: "portrait",
         icons: [
           {
-            src: iconUrl,
+            src: icon192,
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: icon512,
             sizes: "512x512",
-            type: "image/svg+xml",
+            type: "image/png",
             purpose: "any maskable"
           }
         ]
       };
 
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+      const manifestJson = JSON.stringify(manifestObj);
+      const manifestDataUrl = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(manifestJson);
+      document.getElementById("pwa-manifest").href = manifestDataUrl;
 
       // Uygulama modunda mı (standalone) açıldı kontrol et
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;

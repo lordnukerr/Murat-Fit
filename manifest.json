@@ -1,0 +1,24 @@
+{
+  "name": "Murat Fit — Antrenman & Takviye",
+  "short_name": "Murat Fit",
+  "start_url": "/Murat-Fit/",
+  "scope": "/Murat-Fit/",
+  "display": "standalone",
+  "background_color": "#080d17",
+  "theme_color": "#080d17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/10b981/080d17.png?text=M",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://placehold.co/512x512/10b981/080d17.png?text=M",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

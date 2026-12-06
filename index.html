@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Murat Fit • Antrenman & Takviye App</title>
+  <title>Murat Fit • Antrenman, Beslenme & Takviye App</title>
 
   <!-- Mobil Uygulama (PWA) Meta Etiketleri -->
   <meta name="theme-color" content="#080d17" />
@@ -110,7 +111,7 @@
             M
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">Murat Fit • Antrenman & Takviye</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">Murat Fit • Antrenman & Beslenme</h1>
             <p id="header-date-text" class="text-xs text-slate-400">Murat • 178 cm • 7-6-6 PPL</p>
           </div>
         </div>
@@ -156,19 +157,22 @@
         </form>
       </div>
 
-      <!-- Masaüstü 4 Sekme Navigasyonu -->
-      <nav class="hidden sm:grid grid-cols-4 gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800">
-        <button onclick="switchMainTab('workout')" id="desk-tab-workout" class="py-2.5 px-3 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow">
-          1. Antrenman (7-6-6)
+      <!-- Masaüstü 5 Sekme Navigasyonu -->
+      <nav class="hidden sm:grid grid-cols-5 gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+        <button onclick="switchMainTab('workout')" id="desk-tab-workout" class="py-2.5 px-2 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow">
+          1. Antrenman
         </button>
-        <button onclick="switchMainTab('supplements')" id="desk-tab-supplements" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
-          2. Takviye & Su Rutini
+        <button onclick="switchMainTab('nutrition')" id="desk-tab-nutrition" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          2. Makro & Mikro
         </button>
-        <button onclick="switchMainTab('history')" id="desk-tab-history" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
-          3. Geçmiş (History)
+        <button onclick="switchMainTab('supplements')" id="desk-tab-supplements" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          3. Takviye & Su
         </button>
-        <button onclick="switchMainTab('backup')" id="desk-tab-backup" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
-          4. Yedek & Ayarlar
+        <button onclick="switchMainTab('history')" id="desk-tab-history" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          4. Geçmiş
+        </button>
+        <button onclick="switchMainTab('backup')" id="desk-tab-backup" class="py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+          5. Yedek & Ayarlar
         </button>
       </nav>
     </div>
@@ -249,7 +253,152 @@
 
     </section>
 
-    <!-- ==================== SEKME 2: TAKVİYE RUTİNİ & SU TAKİBİ ==================== -->
+    <!-- ==================== SEKME 2: MAKRO & MİKRO BESİN TAKİBİ ==================== -->
+    <section id="view-nutrition" class="hidden space-y-4">
+
+      <!-- Tarih Seçici & Günlük Kalori/Makro Özeti -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">97 → 85 kg Definasyon Dengesi</span>
+            <h2 class="text-base sm:text-lg font-bold text-white">Günlük Makro & Mikro Besinler</h2>
+          </div>
+          <input type="date" id="nutri-date-picker" onchange="onNutriDateChange(this.value)"
+            class="bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none" />
+        </div>
+
+        <!-- Kalori Ana İlerleme Kartı -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-end justify-between">
+            <div>
+              <span class="text-xs text-slate-400 block">Alınan Kalori</span>
+              <span id="nutri-kcal-current" class="text-2xl font-extrabold text-white">0 kcal</span>
+            </div>
+            <div class="text-right">
+              <span id="nutri-kcal-remaining" class="text-xs font-bold text-emerald-400 block">Kalan: 2150 kcal</span>
+              <span id="nutri-kcal-goal-label" class="text-[11px] text-slate-500">Hedef: 2150 kcal</span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="nutri-kcal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 3 Ana Makro Çubuğu (Protein / Karbonhidrat / Yağ) -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <!-- Protein -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-sky-400">Protein</span>
+              <span id="nutri-pro-text" class="font-extrabold text-white">0 / 195g</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="nutri-pro-bar" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Karbonhidrat -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-amber-400">Karb</span>
+              <span id="nutri-carb-text" class="font-extrabold text-white">0 / 190g</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="nutri-carb-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Yağ -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-rose-400">Yağ</span>
+              <span id="nutri-fat-text" class="font-extrabold text-white">0 / 65g</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="nutri-fat-bar" class="h-full bg-rose-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hızlı Besin Ekleme Paneli (Hazır Kütüphane + Gramaj) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-white">🍽️ Öğün & Besin Ekle</h3>
+          <button onclick="toggleCustomFoodForm()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-400 transition">
+            + Özel Besin Gir
+          </button>
+        </div>
+
+        <!-- Hazır Sporcu Besinleri Seçici -->
+        <form onsubmit="addPresetFoodEntry(event)" class="grid grid-cols-12 gap-2">
+          <div class="col-span-12 sm:col-span-4">
+            <select id="nutri-meal-select" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 outline-none">
+              <option value="Kahvaltı">🌅 Kahvaltı</option>
+              <option value="Öğle">☀️ Öğle Yemeği</option>
+              <option value="Antrenman Öncesi/Sonrası">⚡ İdman Çevresi</option>
+              <option value="Akşam">🌙 Akşam Yemeği</option>
+              <option value="Ara Öğün">🥜 Ara Öğün</option>
+            </select>
+          </div>
+          <div class="col-span-8 sm:col-span-5">
+            <select id="nutri-food-preset" onchange="onFoodPresetChange()" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none">
+              <!-- JS ile doldurulacak -->
+            </select>
+          </div>
+          <div class="col-span-4 sm:col-span-3 flex items-center bg-slate-950 border border-slate-800 rounded-xl px-2.5">
+            <input type="number" step="0.5" id="nutri-food-grams" min="0.5" max="2000" value="100" required
+              class="w-full bg-transparent text-center text-xs font-extrabold text-white outline-none" />
+            <span id="nutri-unit-label" class="text-[11px] text-slate-400 font-bold ml-1">gr</span>
+          </div>
+          <button type="submit" class="col-span-12 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-[0.99] shadow-lg shadow-emerald-500/20">
+            + Öğüne Ekle (Makro & Mikro Otomatik Hesapla)
+          </button>
+        </form>
+
+        <!-- Manuel Özel Besin Ekleme Kutusu (Gizli/Açılır) -->
+        <form id="custom-food-form" onsubmit="addCustomFoodEntry(event)" class="hidden bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-bold text-amber-400">Listede Olmayan Özel Yemek / Besin Ekle</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <input type="text" id="cust-food-name" placeholder="Yemek adı..." required class="col-span-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input type="number" id="cust-food-kcal" placeholder="Kalori (kcal)" required class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input type="number" id="cust-food-pro" placeholder="Protein (g)" required class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input type="number" id="cust-food-carb" placeholder="Karb (g)" required class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input type="number" id="cust-food-fat" placeholder="Yağ (g)" required class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input type="number" id="cust-food-fiber" placeholder="Lif (g) [Ops]" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <button type="submit" class="col-span-2 sm:col-span-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">Kaydet</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- MİKRO BESİN ANALİZ PANELİ (Vitamin & Mineral Tablosu) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Besinler + Takviyeler Birleşik Analiz</span>
+            <h3 class="text-sm sm:text-base font-bold text-white">🧬 Günlük Mikro Besin (Vitamin & Mineral) Durumu</h3>
+          </div>
+          <span class="text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800">
+            Takviye tikleri otomatik eklenir
+          </span>
+        </div>
+
+        <div id="micronutrients-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+
+      <!-- Bugün Yenilen Öğünler Listesi -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h3 class="text-sm sm:text-base font-bold text-white">📋 Bugünün Öğün Kayıtları</h3>
+        <div id="daily-meals-list" class="space-y-2">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== SEKME 3: TAKVİYE RUTİNİ & SU TAKİBİ ==================== -->
     <section id="view-supplements" class="hidden space-y-4">
 
       <!-- Tarih Seçici & Gün Modu Geçişi -->
@@ -311,7 +460,7 @@
 
     </section>
 
-    <!-- ==================== SEKME 3: GEÇMİŞ (HISTORY) ==================== -->
+    <!-- ==================== SEKME 4: GEÇMİŞ (HISTORY) ==================== -->
     <section id="view-history" class="hidden space-y-4">
 
       <!-- Alt Filtre Sekmeleri -->
@@ -323,16 +472,16 @@
           Kilo & Tartı
         </button>
         <button onclick="switchHistorySubTab('supplements')" id="hist-sub-supplements" class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition text-slate-400 hover:text-white">
-          Takviye & Su
+          Beslenme & Takviye
         </button>
       </div>
 
-      <!-- 3A. Antrenman Geçmişi -->
+      <!-- 4A. Antrenman Geçmişi -->
       <div id="hist-panel-workouts" class="space-y-3">
         <!-- JS ile doldurulacak -->
       </div>
 
-      <!-- 3B. Kilo & Tartı Geçmişi + SVG Grafik -->
+      <!-- 4B. Kilo & Tartı Geçmişi + SVG Grafik -->
       <div id="hist-panel-weights" class="hidden space-y-4">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4">
           <div class="flex items-center justify-between mb-3">
@@ -355,15 +504,44 @@
         </div>
       </div>
 
-      <!-- 3C. Takviye & Su Geçmişi -->
+      <!-- 4C. Beslenme, Takviye & Su Geçmişi -->
       <div id="hist-panel-supplements" class="hidden space-y-3">
         <!-- JS ile doldurulacak -->
       </div>
 
     </section>
 
-    <!-- ==================== SEKME 4: YEDEK & AYARLAR ==================== -->
+    <!-- ==================== SEKME 5: YEDEK & AYARLAR ==================== -->
     <section id="view-backup" class="hidden space-y-4">
+
+      <!-- Günlük Makro Hedef Ayarları -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kişisel Beslenme Kalibrasyonu</span>
+          <h3 class="text-base font-bold text-white mt-0.5">Günlük Kalori & Makro Hedefleri</h3>
+        </div>
+        <form onsubmit="saveMacroGoals(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kalori (kcal)</label>
+            <input type="number" id="setting-goal-kcal" required class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Protein (g)</label>
+            <input type="number" id="setting-goal-pro" required class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Karb (g)</label>
+            <input type="number" id="setting-goal-carb" required class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Yağ (g)</label>
+            <input type="number" id="setting-goal-fat" required class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+          <button type="submit" class="col-span-2 sm:col-span-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            Kaydet
+          </button>
+        </form>
+      </div>
 
       <!-- JSON Yedekleme & Geri Yükleme Kartı -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
@@ -371,7 +549,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Veri Güvenliği & Cihaz Taşıma</span>
           <h2 class="text-lg font-bold text-white mt-0.5">JSON Yedekleme ve Geri Yükleme</h2>
           <p class="text-xs text-slate-400 mt-1 leading-relaxed">
-            Tüm antrenman geçmişin, kullandığın ağırlıklar, kilo kayıtların, su ve takviye günlüklerin cihazının tarayıcı hafızasında (<code class="text-slate-300">LocalStorage</code>) saklanır. Bilgisayar ile telefon arasında veri taşımak veya tarayıcı temizliğine karşı önlem almak için yedek dosyanı indirebilirsin.
+            Tüm antrenman geçmişin, makro/mikro besin günlüklerin, kullandığın ağırlıklar, kilo kayıtların ve takviye verilerin cihazında saklanır. Yedek dosyanı tek tıkla indirebilirsin.
           </p>
         </div>
 
@@ -413,83 +591,89 @@
         </form>
       </div>
 
-      <!-- Telefona Uygulama Gibi Kurma Rehberi -->
-      <div class="bg-slate-900 border border-sky-500/40 rounded-3xl p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-sky-400 font-bold text-sm">
-            <span>📲 Tam Ekran Mobil Uygulama (PWA) Kurulumu</span>
-          </div>
-          <span id="pwa-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
-            Tarayıcı Modu
-          </span>
-        </div>
-
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Bu panel <strong>tam ekran mobil uygulama (PWA)</strong> altyapısına sahiptir. Ana ekrana eklediğinde adres çubuğu gizlenir, kendi özel <strong>"M"</strong> ikonuyla açılır ve verilerin cihazında güvende kalır.
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
-            <h4 class="text-xs font-extrabold text-emerald-400">🤖 Android (Chrome / Samsung)</h4>
-            <ol class="text-[11px] text-slate-300 space-y-1 list-decimal list-inside leading-relaxed">
-              <li>Linki Chrome'da aç.</li>
-              <li>Sağ üstteki <strong>⋮ (Üç Nokta)</strong> menüsüne dokun.</li>
-              <li><strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğine bas.</li>
-            </ol>
-          </div>
-
-          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
-            <h4 class="text-xs font-extrabold text-amber-400">🍎 iPhone (Safari)</h4>
-            <ol class="text-[11px] text-slate-300 space-y-1 list-decimal list-inside leading-relaxed">
-              <li>Linki Safari tarayıcısında aç.</li>
-              <li>Alt ortadaki <strong>Paylaş (Yukarı Ok)</strong> simgesine dokun.</li>
-              <li><strong>"Ana Ekrana Ekle"</strong> butonuna bas.</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-
     </section>
 
   </main>
 
-  <!-- MOBİL ALT NAVİGASYON ÇUBUĞU (4 Sekme - Tek Elle Başparmak Kullanımı) -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 z-30 px-1.5 py-1.5">
-    <div class="grid grid-cols-4 gap-1">
-      <button onclick="switchMainTab('workout')" id="mob-tab-workout" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-emerald-400 bg-emerald-500/15">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+  <!-- MOBİL ALT NAVİGASYON ÇUBUĞU (5 Sekme) -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 z-30 px-1 py-1.5">
+    <div class="grid grid-cols-5 gap-0.5">
+      <button onclick="switchMainTab('workout')" id="mob-tab-workout" class="py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-emerald-400 bg-emerald-500/15">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2l1 4h12l1-4h2M7 10V7a1 1 0 011-1h8a1 1 0 011 1v3" />
         </svg>
-        <span class="text-[10px] font-extrabold">Antrenman</span>
+        <span class="text-[9px] font-extrabold">İdman</span>
       </button>
 
-      <button onclick="switchMainTab('supplements')" id="mob-tab-supplements" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button onclick="switchMainTab('nutrition')" id="mob-tab-nutrition" class="py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        <span class="text-[9px] font-semibold">Besin</span>
+      </button>
+
+      <button onclick="switchMainTab('supplements')" id="mob-tab-supplements" class="py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span class="text-[10px] font-semibold">Takviye</span>
+        <span class="text-[9px] font-semibold">Takviye</span>
       </button>
 
-      <button onclick="switchMainTab('history')" id="mob-tab-history" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button onclick="switchMainTab('history')" id="mob-tab-history" class="py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span class="text-[10px] font-semibold">Geçmiş</span>
+        <span class="text-[9px] font-semibold">Geçmiş</span>
       </button>
 
-      <button onclick="switchMainTab('backup')" id="mob-tab-backup" class="py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <button onclick="switchMainTab('backup')" id="mob-tab-backup" class="py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
         </svg>
-        <span class="text-[10px] font-semibold">Yedek</span>
+        <span class="text-[9px] font-semibold">Yedek</span>
       </button>
     </div>
   </nav>
 
   <script>
-    // ==================== SABİT PROGRAM VERİLERİ ====================
+    // ==================== SABİT PROGRAM & BESİN VERİLERİ ====================
     const STORAGE_KEY = "murat_ppl_tracker_v2";
     const WATER_GOAL_ML = 3500;
+
+    // 100g (veya 1 ölçek/adet/dilim) başına makro ve mikro besin değerleri
+    const FOOD_PRESETS = [
+      { id: "chicken", name: "Tavuk Göğsü (Pişmiş)", unit: "gr", base: 100, kcal: 165, pro: 31, carb: 0, fat: 3.6, micro: { fiber: 0, potassium: 256, magnesium: 29, zinc: 1.0, iron: 1.0, calcium: 15, vitC: 0, vitD: 0.1 } },
+      { id: "egg", name: "Haşlanmış Yumurta (1 Adet ~60g)", unit: "adet", base: 1, kcal: 78, pro: 6.3, carb: 0.6, fat: 5.3, micro: { fiber: 0, potassium: 63, magnesium: 5, zinc: 0.6, iron: 0.6, calcium: 25, vitC: 0, vitD: 1.1 } },
+      { id: "omelette", name: "Omlet (3 Yumurtalı Sade/Az Yağlı ~200g)", unit: "porsiyon", base: 1, kcal: 290, pro: 19, carb: 2, fat: 22, micro: { fiber: 0, potassium: 195, magnesium: 16, zinc: 1.8, iron: 1.8, calcium: 80, vitC: 0, vitD: 3.3 } },
+      { id: "whitecheese", name: "Yağlı Beyaz Peynir (1 Dilim ~30g)", unit: "dilim", base: 1, kcal: 88, pro: 5.2, carb: 0.8, fat: 7.2, micro: { fiber: 0, potassium: 28, magnesium: 6, zinc: 0.8, iron: 0.1, calcium: 150, vitC: 0, vitD: 0.2 } },
+      { id: "butter", name: "Tereyağı (1 Tatlı Kaşığı / 10g)", unit: "gr", base: 10, kcal: 72, pro: 0.1, carb: 0, fat: 8.1, micro: { fiber: 0, potassium: 2, magnesium: 0, zinc: 0, iron: 0, calcium: 2, vitC: 0, vitD: 0.1 } },
+      { id: "salmon", name: "Somon Fileto (Izgara)", unit: "gr", base: 100, kcal: 206, pro: 22, carb: 0, fat: 12, micro: { fiber: 0, potassium: 384, magnesium: 27, zinc: 0.6, iron: 0.3, calcium: 9, vitC: 0, vitD: 11.0 } },
+      { id: "beef", name: "Yağsız Dana Bonfile / Kıyma", unit: "gr", base: 100, kcal: 215, pro: 26, carb: 0, fat: 11, micro: { fiber: 0, potassium: 318, magnesium: 21, zinc: 4.8, iron: 2.6, calcium: 18, vitC: 0, vitD: 0.1 } },
+      { id: "whey", name: "Hydro Whey Protein (1 Ölçek 33g)", unit: "ölçek", base: 1, kcal: 125, pro: 25, carb: 2.5, fat: 1.5, micro: { fiber: 0, potassium: 140, magnesium: 20, zinc: 0.5, iron: 0.3, calcium: 120, vitC: 0, vitD: 0 } },
+      { id: "oats", name: "Yulaf Ezmesi (Kuru Ağırlık)", unit: "gr", base: 100, kcal: 379, pro: 13.2, carb: 67.7, fat: 6.5, micro: { fiber: 10.1, potassium: 362, magnesium: 138, zinc: 3.6, iron: 4.2, calcium: 52, vitC: 0, vitD: 0 } },
+      { id: "rice", name: "Basmati Pirinç (Pişmiş)", unit: "gr", base: 100, kcal: 130, pro: 2.7, carb: 28, fat: 0.3, micro: { fiber: 0.4, potassium: 35, magnesium: 12, zinc: 0.5, iron: 0.2, calcium: 10, vitC: 0, vitD: 0 } },
+      { id: "yogurt", name: "Süzme Yoğurt / Lor Peyniri", unit: "gr", base: 100, kcal: 110, pro: 13, carb: 4, fat: 4.5, micro: { fiber: 0, potassium: 140, magnesium: 12, zinc: 0.9, iron: 0.1, calcium: 140, vitC: 0, vitD: 0.1 } },
+      { id: "oliveoil", name: "Sızma Zeytinyağı (1 YK ~10g)", unit: "gr", base: 10, kcal: 88, pro: 0, carb: 0, fat: 10, micro: { fiber: 0, potassium: 0, magnesium: 0, zinc: 0, iron: 0.1, calcium: 0, vitC: 0, vitD: 0 } },
+      { id: "almonds", name: "Çiğ Badem", unit: "gr", base: 30, kcal: 174, pro: 6.3, carb: 6.5, fat: 15, micro: { fiber: 3.7, potassium: 220, magnesium: 81, zinc: 0.9, iron: 1.1, calcium: 80, vitC: 0, vitD: 0 } },
+      { id: "hazelnut", name: "Fındık (Kavrulmuş / Çiğ)", unit: "gr", base: 30, kcal: 188, pro: 4.5, carb: 5.0, fat: 18.2, micro: { fiber: 2.9, potassium: 204, magnesium: 49, zinc: 0.7, iron: 1.4, calcium: 34, vitC: 1.9, vitD: 0 } },
+      { id: "pumpkinseeds", name: "Kabak Çekirdeği (İçi)", unit: "gr", base: 30, kcal: 168, pro: 9.0, carb: 3.2, fat: 14.7, micro: { fiber: 1.8, potassium: 242, magnesium: 177, zinc: 2.3, iron: 2.6, calcium: 14, vitC: 0.6, vitD: 0 } },
+      { id: "chickpeas_roasted", name: "Tuzlu Sarı Leblebi", unit: "gr", base: 50, kcal: 182, pro: 9.5, carb: 29.0, fat: 2.8, micro: { fiber: 6.2, potassium: 420, magnesium: 58, zinc: 1.6, iron: 2.4, calcium: 52, vitC: 0, vitD: 0 } },
+      { id: "cucumber", name: "Salatalık (1 Orta Boy ~120g)", unit: "gr", base: 120, kcal: 18, pro: 0.8, carb: 4.3, fat: 0.1, micro: { fiber: 0.6, potassium: 176, magnesium: 16, zinc: 0.2, iron: 0.3, calcium: 19, vitC: 3.4, vitD: 0 } },
+      { id: "tomato", name: "Domates (1 Orta Boy ~130g)", unit: "gr", base: 130, kcal: 23, pro: 1.1, carb: 5.1, fat: 0.3, micro: { fiber: 1.6, potassium: 308, magnesium: 14, zinc: 0.2, iron: 0.4, calcium: 13, vitC: 17.8, vitD: 0 } },
+      { id: "banana", name: "Muz (1 Orta Boy ~120g)", unit: "adet", base: 1, kcal: 105, pro: 1.3, carb: 27, fat: 0.4, micro: { fiber: 3.1, potassium: 422, magnesium: 32, zinc: 0.2, iron: 0.3, calcium: 6, vitC: 10.3, vitD: 0 } },
+      { id: "broccoli", name: "Brokoli / Ispanak / Yeşillik", unit: "gr", base: 100, kcal: 34, pro: 2.8, carb: 7, fat: 0.4, micro: { fiber: 2.6, potassium: 316, magnesium: 21, zinc: 0.4, iron: 0.7, calcium: 47, vitC: 89.2, vitD: 0 } }
+    ];
+
+    const MICRO_TARGETS = [
+      { key: "fiber", label: "Lif (Posalı)", target: 32, unit: "g", color: "emerald" },
+      { key: "potassium", label: "Potasyum", target: 3500, unit: "mg", color: "sky" },
+      { key: "magnesium", label: "Magnezyum", target: 420, unit: "mg", color: "purple" },
+      { key: "zinc", label: "Çinko", target: 15, unit: "mg", color: "amber" },
+      { key: "iron", label: "Demir", target: 14, unit: "mg", color: "rose" },
+      { key: "calcium", label: "Kalsiyum", target: 1000, unit: "mg", color: "teal" },
+      { key: "vitC", label: "C Vitamini", target: 90, unit: "mg", color: "orange" },
+      { key: "vitD", label: "D3 Vitamini", target: 25, unit: "mcg", color: "yellow" }
+    ];
 
     const PPL_PROGRAM = {
       push: {
@@ -598,13 +782,14 @@
 
     function autoDetectDayMode(dateStr) {
       const d = new Date(dateStr + "T12:00:00");
-      const dow = d.getDay(); // 0 Pazar, 4 Perşembe
+      const dow = d.getDay();
       return (dow === 0 || dow === 4) ? "off" : "training";
     }
 
     let state = {
       startWeight: 97.0,
       goalWeight: 85.0,
+      macroGoals: { kcal: 2150, pro: 195, carb: 190, fat: 65 },
       weightHistory: [
         { date: getTodayStr(), weight: 97.0 }
       ],
@@ -613,10 +798,11 @@
       activeCardio: { push: false, pull: false, legs: false },
       lastLoggedRef: {},
       workoutHistory: [],
-      dailyLogs: {}
+      dailyLogs: {} // { "YYYY-MM-DD": { mode, waterMl, taken, meals: [...] } }
     };
 
     let selectedSuppDate = getTodayStr();
+    let selectedNutriDate = getTodayStr();
     let activeMainTab = "workout";
     let activeHistorySub = "workouts";
 
@@ -626,6 +812,7 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           state = { ...state, ...parsed };
+          if (!state.macroGoals) state.macroGoals = { kcal: 2150, pro: 195, carb: 190, fat: 65 };
         }
       } catch (e) {
         console.error("Veri yükleme hatası:", e);
@@ -660,8 +847,12 @@
         state.dailyLogs[dateStr] = {
           mode: autoDetectDayMode(dateStr),
           waterMl: 0,
-          taken: {}
+          taken: {},
+          meals: []
         };
+      }
+      if (!Array.isArray(state.dailyLogs[dateStr].meals)) {
+        state.dailyLogs[dateStr].meals = [];
       }
       return state.dailyLogs[dateStr];
     }
@@ -685,25 +876,34 @@
     // ==================== SEKME NAVİGASYONU ====================
     function switchMainTab(tab) {
       activeMainTab = tab;
-      ["workout", "supplements", "history", "backup"].forEach(t => {
+      ["workout", "nutrition", "supplements", "history", "backup"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
 
         const desk = document.getElementById(`desk-tab-${t}`);
-        desk.className = t === tab
-          ? "py-2.5 px-3 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow"
-          : "py-2.5 px-3 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+        if (desk) {
+          desk.className = t === tab
+            ? "py-2.5 px-2 rounded-xl text-xs font-bold transition bg-emerald-500 text-slate-950 shadow"
+            : "py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white";
+        }
 
         const mob = document.getElementById(`mob-tab-${t}`);
-        mob.className = t === tab
-          ? "py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-emerald-400 bg-emerald-500/15"
-          : "py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400";
+        if (mob) {
+          mob.className = t === tab
+            ? "py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-emerald-400 bg-emerald-500/15"
+            : "py-2 px-0.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400";
+        }
       });
 
+      if (tab === "nutrition") renderNutritionTab();
       if (tab === "history") renderHistoryTab();
       if (tab === "supplements") renderSupplementsTab();
       if (tab === "backup") {
         document.getElementById("setting-start-weight").value = state.startWeight;
         document.getElementById("setting-goal-weight").value = state.goalWeight;
+        document.getElementById("setting-goal-kcal").value = state.macroGoals.kcal;
+        document.getElementById("setting-goal-pro").value = state.macroGoals.pro;
+        document.getElementById("setting-goal-carb").value = state.macroGoals.carb;
+        document.getElementById("setting-goal-fat").value = state.macroGoals.fat;
       }
     }
 
@@ -945,6 +1145,198 @@
       showToast("Antrenman başarıyla Geçmişe kaydedildi! 💪");
     }
 
+    // ==================== SEKME 2: MAKRO & MİKRO BESİN ====================
+    function initFoodPresetsDropdown() {
+      const sel = document.getElementById("nutri-food-preset");
+      if (!sel) return;
+      sel.innerHTML = FOOD_PRESETS.map(f =>
+        `<option value="${f.id}">${f.name}</option>`
+      ).join("");
+      onFoodPresetChange();
+    }
+
+    function onFoodPresetChange() {
+      const id = document.getElementById("nutri-food-preset").value;
+      const food = FOOD_PRESETS.find(f => f.id === id);
+      if (!food) return;
+      document.getElementById("nutri-unit-label").textContent = food.unit;
+      document.getElementById("nutri-food-grams").value = food.base;
+    }
+
+    function onNutriDateChange(val) {
+      if (!val) return;
+      selectedNutriDate = val;
+      renderNutritionTab();
+    }
+
+    function toggleCustomFoodForm() {
+      document.getElementById("custom-food-form").classList.toggle("hidden");
+    }
+
+    function addPresetFoodEntry(e) {
+      e.preventDefault();
+      const meal = document.getElementById("nutri-meal-select").value;
+      const presetId = document.getElementById("nutri-food-preset").value;
+      const amount = parseFloat(document.getElementById("nutri-food-grams").value);
+      const food = FOOD_PRESETS.find(f => f.id === presetId);
+      if (!food || isNaN(amount) || amount <= 0) return;
+
+      const ratio = amount / food.base;
+      const scaledMicro = {};
+      Object.keys(food.micro).forEach(k => {
+        scaledMicro[k] = +(food.micro[k] * ratio).toFixed(2);
+      });
+
+      const log = ensureDailyLog(selectedNutriDate);
+      log.meals.unshift({
+        id: Date.now().toString(),
+        meal,
+        name: `${food.name} (${amount} ${food.unit})`,
+        kcal: Math.round(food.kcal * ratio),
+        pro: +(food.pro * ratio).toFixed(1),
+        carb: +(food.carb * ratio).toFixed(1),
+        fat: +(food.fat * ratio).toFixed(1),
+        micro: scaledMicro
+      });
+
+      saveState();
+      renderNutritionTab();
+      showToast(`${food.name} öğüne eklendi!`);
+    }
+
+    function addCustomFoodEntry(e) {
+      e.preventDefault();
+      const meal = document.getElementById("nutri-meal-select").value;
+      const name = document.getElementById("cust-food-name").value.trim();
+      const kcal = parseFloat(document.getElementById("cust-food-kcal").value) || 0;
+      const pro = parseFloat(document.getElementById("cust-food-pro").value) || 0;
+      const carb = parseFloat(document.getElementById("cust-food-carb").value) || 0;
+      const fat = parseFloat(document.getElementById("cust-food-fat").value) || 0;
+      const fiber = parseFloat(document.getElementById("cust-food-fiber").value) || 0;
+
+      const log = ensureDailyLog(selectedNutriDate);
+      log.meals.unshift({
+        id: Date.now().toString(),
+        meal,
+        name,
+        kcal: Math.round(kcal),
+        pro: +pro.toFixed(1),
+        carb: +carb.toFixed(1),
+        fat: +fat.toFixed(1),
+        micro: { fiber: +fiber.toFixed(1), potassium: 0, magnesium: 0, zinc: 0, iron: 0, calcium: 0, vitC: 0, vitD: 0 }
+      });
+
+      e.target.reset();
+      document.getElementById("custom-food-form").classList.add("hidden");
+      saveState();
+      renderNutritionTab();
+      showToast(`${name} kaydedildi!`);
+    }
+
+    function deleteMealEntry(entryId) {
+      const log = ensureDailyLog(selectedNutriDate);
+      log.meals = log.meals.filter(m => m.id !== entryId);
+      saveState();
+      renderNutritionTab();
+      showToast("Öğün kaydı silindi.");
+    }
+
+    function renderNutritionTab() {
+      document.getElementById("nutri-date-picker").value = selectedNutriDate;
+      const log = ensureDailyLog(selectedNutriDate);
+      const goals = state.macroGoals || { kcal: 2150, pro: 195, carb: 190, fat: 65 };
+
+      let totKcal = 0, totPro = 0, totCarb = 0, totFat = 0;
+      const totMicro = { fiber: 0, potassium: 0, magnesium: 0, zinc: 0, iron: 0, calcium: 0, vitC: 0, vitD: 0 };
+
+      log.meals.forEach(m => {
+        totKcal += m.kcal || 0;
+        totPro += m.pro || 0;
+        totCarb += m.carb || 0;
+        totFat += m.fat || 0;
+        if (m.micro) {
+          Object.keys(totMicro).forEach(k => {
+            totMicro[k] += m.micro[k] || 0;
+          });
+        }
+      });
+
+      // Takviye sekmesinde işaretlenenlerden gelen mikro besin katkısını otomatik ekle
+      if (log.taken) {
+        if (log.taken.magnesium) totMicro.magnesium += 200;
+        if (log.taken.off_triple) {
+          totMicro.vitD += 25;
+          totMicro.zinc += 15;
+        }
+        if (log.taken.pre_monster_or_carnitine) {
+          totMicro.vitD += 15;
+          totMicro.zinc += 15;
+          totMicro.magnesium += 100;
+          totMicro.vitC += 90;
+        }
+      }
+
+      // Kalori & Makro Güncelleme
+      document.getElementById("nutri-kcal-current").textContent = `${Math.round(totKcal)} kcal`;
+      const remKcal = Math.max(0, goals.kcal - Math.round(totKcal));
+      document.getElementById("nutri-kcal-remaining").textContent = totKcal > goals.kcal
+        ? `Hedef Aşıldı (+${Math.round(totKcal - goals.kcal)} kcal)`
+        : `Kalan: ${remKcal} kcal`;
+      document.getElementById("nutri-kcal-goal-label").textContent = `Hedef: ${goals.kcal} kcal`;
+      document.getElementById("nutri-kcal-bar").style.width = `${Math.min(100, (totKcal / Math.max(1, goals.kcal)) * 100)}%`;
+
+      document.getElementById("nutri-pro-text").textContent = `${Math.round(totPro)} / ${goals.pro}g`;
+      document.getElementById("nutri-pro-bar").style.width = `${Math.min(100, (totPro / Math.max(1, goals.pro)) * 100)}%`;
+
+      document.getElementById("nutri-carb-text").textContent = `${Math.round(totCarb)} / ${goals.carb}g`;
+      document.getElementById("nutri-carb-bar").style.width = `${Math.min(100, (totCarb / Math.max(1, goals.carb)) * 100)}%`;
+
+      document.getElementById("nutri-fat-text").textContent = `${Math.round(totFat)} / ${goals.fat}g`;
+      document.getElementById("nutri-fat-bar").style.width = `${Math.min(100, (totFat / Math.max(1, goals.fat)) * 100)}%`;
+
+      // Mikro Besin Kartları
+      const microGrid = document.getElementById("micronutrients-grid");
+      microGrid.innerHTML = MICRO_TARGETS.map(mt => {
+        const val = totMicro[mt.key] || 0;
+        const pct = Math.min(100, Math.round((val / mt.target) * 100));
+        const valDisp = mt.unit === "mg" && mt.target >= 500 ? Math.round(val) : +val.toFixed(1);
+
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-300">${mt.label}</span>
+              <span class="font-extrabold ${pct >= 100 ? "text-emerald-400" : "text-slate-400"}">%${pct}</span>
+            </div>
+            <p class="text-xs font-extrabold text-white">${valDisp} <span class="text-[10px] font-normal text-slate-500">/ ${mt.target} ${mt.unit}</span></p>
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full ${pct >= 100 ? "bg-emerald-400" : "bg-purple-400"} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Öğün Listesi
+      const mealsList = document.getElementById("daily-meals-list");
+      if (log.meals.length === 0) {
+        mealsList.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Bu tarih için henüz besin eklenmedi. Yukarıdan öğün ekleyebilirsin.</p>`;
+      } else {
+        mealsList.innerHTML = log.meals.map(m => `
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-400 uppercase">${m.meal}</span>
+              <p class="text-xs sm:text-sm font-bold text-white">${m.name}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                <strong class="text-slate-200">${m.kcal} kcal</strong> • P: ${m.pro}g • K: ${m.carb}g • Y: ${m.fat}g
+              </p>
+            </div>
+            <button onclick="deleteMealEntry('${m.id}')" class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs transition">
+              Sil
+            </button>
+          </div>
+        `).join("");
+      }
+    }
+
     // ==================== DİNLENME KRONOMETRESİ ====================
     let restTimerId = null;
     let restSecondsLeft = 0;
@@ -1010,7 +1402,7 @@
       document.getElementById("timer-bar").classList.add("translate-y-36", "opacity-0", "pointer-events-none");
     }
 
-    // ==================== SEKME 2: TAKVİYE & SU RUTİNİ ====================
+    // ==================== SEKME 3: TAKVİYE & SU RUTİNİ ====================
     function onSuppDateChange(newDate) {
       if (!newDate) return;
       selectedSuppDate = newDate;
@@ -1110,7 +1502,7 @@
       }).join("");
     }
 
-    // ==================== SEKME 3: GEÇMİŞ (HISTORY) ====================
+    // ==================== SEKME 4: GEÇMİŞ (HISTORY) ====================
     function switchHistorySubTab(sub) {
       activeHistorySub = sub;
       ["workouts", "weights", "supplements"].forEach(s => {
@@ -1289,7 +1681,7 @@
       const dates = Object.keys(state.dailyLogs).sort((a, b) => b.localeCompare(a));
 
       if (dates.length === 0) {
-        container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">Henüz kayıtlı takviye veya su günlüğü bulunmuyor.</div>`;
+        container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-xs text-slate-400">Henüz kayıtlı beslenme, takviye veya su günlüğü bulunmuyor.</div>`;
         return;
       }
 
@@ -1303,22 +1695,29 @@
         });
         const takenIds = Object.keys(log.taken || {}).filter(k => log.taken[k]);
         const waterL = ((log.waterMl || 0) / 1000).toFixed(2);
+        const meals = log.meals || [];
+        const dayKcal = meals.reduce((s, m) => s + (m.kcal || 0), 0);
+        const dayPro = Math.round(meals.reduce((s, m) => s + (m.pro || 0), 0));
+
         const modeBadge = log.mode === "off"
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">Off Day</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Antrenman Günü</span>`;
 
         const badgesHtml = takenIds.length > 0
           ? takenIds.map(id => `<span class="inline-block px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-950 border border-slate-800 text-slate-200 mr-1.5 mb-1.5">✓ ${nameMap[id] || id}</span>`).join("")
-          : `<span class="text-xs text-slate-500">Bu tarihte işaretlenen takviye yok.</span>`;
+          : `<span class="text-xs text-slate-500">Takviye kaydı yok.</span>`;
 
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-sm font-bold text-white">${fDate}</span>
                 ${modeBadge}
               </div>
-              <span class="text-xs font-extrabold text-sky-400">💧 ${waterL} L Su</span>
+              <div class="flex items-center gap-3 text-xs font-extrabold">
+                <span class="text-emerald-400">🍽️ ${dayKcal} kcal (${dayPro}g P)</span>
+                <span class="text-sky-400">💧 ${waterL} L</span>
+              </div>
             </div>
             <div class="flex flex-wrap pt-1">
               ${badgesHtml}
@@ -1328,7 +1727,7 @@
       }).join("");
     }
 
-    // ==================== SEKME 4: YEDEK & AYARLAR ====================
+    // ==================== SEKME 5: YEDEK & AYARLAR ====================
     function exportBackupJSON() {
       const fileName = `spor_yedek_${getTodayStr()}.json`;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -1380,6 +1779,19 @@
       }
     }
 
+    function saveMacroGoals(e) {
+      e.preventDefault();
+      state.macroGoals = {
+        kcal: parseInt(document.getElementById("setting-goal-kcal").value) || 2150,
+        pro: parseInt(document.getElementById("setting-goal-pro").value) || 195,
+        carb: parseInt(document.getElementById("setting-goal-carb").value) || 190,
+        fat: parseInt(document.getElementById("setting-goal-fat").value) || 65
+      };
+      saveState();
+      renderNutritionTab();
+      showToast("Günlük makro hedefleri kaydedildi!");
+    }
+
     // ==================== BAŞLATMA & PWA KURULUMU ====================
     function createPngIconDataUrl(size) {
       const canvas = document.createElement("canvas");
@@ -1405,18 +1817,10 @@
     function setupPWA() {
       const icon192 = createPngIconDataUrl(192);
       const icon512 = createPngIconDataUrl(512);
-
       const fav = document.getElementById("favicon-link");
       const appleIcon = document.getElementById("apple-touch-icon");
       if (fav) fav.href = icon192;
       if (appleIcon) appleIcon.href = icon512;
-
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      const statusBadge = document.getElementById("pwa-status-badge");
-      if (statusBadge && isStandalone) {
-        statusBadge.textContent = "✓ Uygulama Modunda Aktif";
-        statusBadge.className = "px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
-      }
     }
 
     function renderAll() {
@@ -1427,15 +1831,18 @@
 
       renderHeaderWeight();
       renderWorkoutTab();
+      renderNutritionTab();
       renderSupplementsTab();
       if (activeMainTab === "history") renderHistoryTab();
     }
 
     window.onload = function() {
       setupPWA();
+      initFoodPresetsDropdown();
       loadState();
       renderAll();
     };
   </script>
 </body>
 </html>
+```
